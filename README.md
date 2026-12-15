@@ -49,6 +49,11 @@ one-based; frame positions are zero-based. Manifest loop ends are exclusive;
 WAV loop ends are inclusive. Tracker name bytes are interpreted as Latin-1 for
 display, with the decoder's name bytes also recorded in hexadecimal.
 
+Source paths retain valid UTF-8 text. On POSIX, paths containing other byte
+sequences use a Latin-1 fallback for display so the manifest remains valid UTF-8.
+`source_encoding` identifies the interpretation, and `source_bytes_hex` preserves
+the original path bytes (UTF-8 on Windows, native filename bytes on POSIX).
+
 The default WAV rate is rounded from
 `8363 * 2^((transpose + finetune / 128) / 12)`, using the first instrument reference.
 An unreferenced sample falls back to 8363 Hz. This provides a consistent reference
