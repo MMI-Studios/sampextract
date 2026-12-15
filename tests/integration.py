@@ -1,5 +1,6 @@
 """End-to-end tests with original, generated tracker files (no song assets)."""
 import json
+import os
 import pathlib
 import struct
 import subprocess
@@ -233,10 +234,29 @@ class Extraction(unittest.TestCase):
 
     def test_override_unicode_and_no_overwrite(self):
         source, folder, manifest = self.extract('音楽.it', it(), '--rate', 22050)
+        self.assertEqual(manifest['source'], str(source))
+        self.assertEqual(manifest['source_encoding'], 'UTF-8')
+        self.assertEqual(bytes.fromhex(manifest['source_bytes_hex']), str(source).encode('utf-8'))
         self.assertEqual(manifest['samples'][0]['wav_rate_hz'], 22050)
         before = (folder / 'manifest.json').read_bytes()
         self.run_cli('extract', source, code=1)
         self.assertEqual((folder / 'manifest.json').read_bytes(), before)
+
+    @unittest.skipIf(os.name == 'nt', 'Windows paths use Unicode, not arbitrary filename bytes')
+    def test_non_utf8_source_path(self):
+        raw_path = os.fsencode(self.root) + b'/caf\xe9.it'
+        with open(raw_path, 'wb') as source:
+            source.write(it())
+        output = self.root / 'extracted'
+        # Capture bytes: terminal output intentionally retains the native path.
+        result = subprocess.run([os.fsencode(EXE), b'extract', raw_path, b'-o', os.fsencode(output)],
+                                capture_output=True)
+        self.assertEqual(result.returncode, 0, repr(result.stdout + result.stderr))
+        manifest = json.loads((output / 'manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['source'], raw_path.decode('latin-1'))
+        self.assertEqual(manifest['source_encoding'], 'Latin-1 fallback')
+        self.assertEqual(bytes.fromhex(manifest['source_bytes_hex']), raw_path)
+        self.assertEqual(manifest['exported_samples'], 1)
 
     def test_batch_and_failure(self):
         inputs = self.root / 'inputs'

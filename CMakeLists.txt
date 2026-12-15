@@ -34,6 +34,10 @@ install(FILES THIRD_PARTY_NOTICES.md DESTINATION share/sampextract)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(text_encoding_test tests/text_encoding.cpp)
+    target_compile_features(text_encoding_test PRIVATE cxx_std_17)
+    target_include_directories(text_encoding_test PRIVATE src)
+    add_test(NAME text_encoding COMMAND text_encoding_test)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     add_test(NAME extraction COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration.py" "$<TARGET_FILE:sampextract>")

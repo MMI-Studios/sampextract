@@ -21,6 +21,15 @@ Initial release.
 - CMake build configuration with a pinned, hash-verified libxmp dependency and offline archive support.
 - Windows PowerShell build script, generated integration-test fixtures, and CI configuration for Windows, Linux, and macOS.
 
+### Fixed
+
+- Resolved relative `-LibxmpArchive` paths against the caller's working directory before the Windows build script changes directories.
+- Kept JSON manifests valid UTF-8 when POSIX source filenames contain non-UTF-8 bytes, using a Latin-1 display fallback and preserving original path bytes in `source_bytes_hex`.
+
+### Security
+
+- Restricted the CI workflow token to read-only repository contents and disable persisted checkout credentials.
+
 ### Known limitations
 
 - Reconstructed playback rates may differ slightly from original tracker tuning.

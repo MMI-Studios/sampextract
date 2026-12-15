@@ -1,4 +1,5 @@
 #include "extract.hpp"
+#include "text_encoding.hpp"
 #include <xmp.h>
 
 #include <algorithm>
@@ -23,14 +24,6 @@ template<std::size_t N> std::string name_bytes(const char (&name)[N]) {
     std::size_t size = 0;
     while (size < N && name[size]) ++size;
     return {name, size};
-}
-std::string latin1(const std::string& bytes) {
-    std::string out;
-    for (unsigned char c : bytes) {
-        if (c < 128) out += static_cast<char>(c);
-        else { out += static_cast<char>(0xc0 | (c >> 6)); out += static_cast<char>(0x80 | (c & 63)); }
-    }
-    return out;
 }
 std::string hex(const std::string& bytes) {
     std::ostringstream out;
@@ -305,8 +298,12 @@ public:
 int extract(const Module& loaded, const fs::path& input, const fs::path& destination, const Options& options) {
     const auto& module = *loaded.data;
     Output output(destination);
+    const auto source_bytes = input.u8string();
+    const bool source_is_utf8 = valid_utf8(source_bytes);
     std::ostringstream manifest;
-    manifest << "{\n  \"schema_version\": 1,\n  \"source\": " << json(input.u8string())
+    manifest << "{\n  \"schema_version\": 1,\n  \"source\": " << json(source_is_utf8 ? source_bytes : latin1(source_bytes))
+        << ",\n  \"source_bytes_hex\": " << json(hex(source_bytes))
+        << ",\n  \"source_encoding\": " << json(source_is_utf8 ? "UTF-8" : "Latin-1 fallback")
         << ",\n  \"title\": " << json(latin1(name_bytes(module.name)))
         << ",\n  \"module_type\": " << json(latin1(name_bytes(module.type)))
         << ",\n  \"container\": " << (loaded.umx ? "\"UMX\"" : "null")

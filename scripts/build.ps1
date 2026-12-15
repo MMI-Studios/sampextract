@@ -1,6 +1,10 @@
 param([string]$BuildDirectory = 'build-ninja', [string]$LibxmpArchive = '')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
+$archivePath = ''
+if ($LibxmpArchive) {
+    $archivePath = (Resolve-Path -LiteralPath $LibxmpArchive).Path
+}
 
 if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
@@ -17,8 +21,7 @@ if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
 Push-Location $projectRoot
 try {
     $configureArgs = @('-S', '.', '-B', $BuildDirectory, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release')
-    if ($LibxmpArchive) {
-        $archivePath = (Resolve-Path -LiteralPath $LibxmpArchive).Path
+    if ($archivePath) {
         $configureArgs += "-DSAMPEXTRACT_LIBXMP_ARCHIVE=$archivePath"
     }
     cmake @configureArgs
