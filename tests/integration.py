@@ -1,4 +1,5 @@
 """End-to-end tests with original, generated tracker files (no song assets)."""
+import errno
 import json
 import os
 import pathlib
@@ -245,7 +246,13 @@ class Extraction(unittest.TestCase):
     @unittest.skipIf(os.name == 'nt', 'Windows paths use Unicode, not arbitrary filename bytes')
     def test_non_utf8_source_path(self):
         raw_path = os.fsencode(self.root) + b'/caf\xe9.it'
-        with open(raw_path, 'wb') as source:
+        try:
+            source = open(raw_path, 'wb')
+        except OSError as error:
+            if error.errno == errno.EILSEQ:
+                self.skipTest('Filesystem rejects non-UTF-8 filenames')
+            raise
+        with source:
             source.write(it())
         output = self.root / 'extracted'
         # Capture bytes: terminal output intentionally retains the native path.

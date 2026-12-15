@@ -25,6 +25,7 @@ Initial release.
 
 - Resolved relative `-LibxmpArchive` paths against the caller's working directory before the Windows build script changes directories.
 - Kept JSON manifests valid UTF-8 when POSIX source filenames contain non-UTF-8 bytes, using a Latin-1 display fallback and preserving original path bytes in `source_bytes_hex`.
+- Fixed the filename regression test on filesystems that reject non-UTF-8 names, including macOS, by skipping only when fixture creation reports an illegal byte sequence.
 
 ### Security
 
